@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+  <!-- Dasar Lingkaran (Sama persis dengan logo) -->
+  <circle cx="50" cy="50" r="45" fill="#4c5fd5"/>
+  
+  <!-- Piala (Trophy) -->
+  <path d="M32 28 H68 V42 C68 52 60 60 50 60 C40 60 32 52 32 42 Z" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+  
+  <!-- Gagang Piala Kiri -->
+  <path d="M32 32 H22 V40 C22 48 26 52 32 52" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+  
+  <!-- Gagang Piala Kanan -->
+  <path d="M68 32 H78 V40 C78 48 74 52 68 52" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+  
+  <!-- Kaki Piala -->
+  <path d="M50 60 V72 M35 72 H65 M40 80 H60" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Bintang Kecil (Aksen Kuning) -->
+  <path d="M50 36 L52.5 41 H58 L53.5 44 L55.5 49 L50 46 L44.5 49 L46.5 44 L42 41 H47.5 Z" fill="#ecc94b"/>
+</svg>
