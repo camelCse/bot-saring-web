@@ -118,6 +118,117 @@ app.get('/api/check-env', (req, res) => {
   });
 });
 
+// ==========================================
+// DIAGNOSTIC: Cek koneksi Gemini secara menyeluruh
+// ==========================================
+app.get('/api/diagnose-gemini', async (req, res) => {
+  const report = {};
+
+  // 1. Cek API Key ada atau tidak
+  report.step1_api_key = {
+    exists: !!process.env.GEMINI_API_KEY,
+    prefix: process.env.GEMINI_API_KEY ? process.env.GEMINI_API_KEY.substring(0, 10) + '...' : 'KOSONG',
+    length: process.env.GEMINI_API_KEY ? process.env.GEMINI_API_KEY.length : 0
+  };
+
+  if (!process.env.GEMINI_API_KEY) {
+    report.status = '❌ GAGAL: API Key tidak ditemukan di Vercel';
+    report.solusi = 'Buka Vercel → Settings → Environment Variables → tambahkan GEMINI_API_KEY → Redeploy';
+    return res.json(report);
+  }
+
+  // 2. Cek model apa saja yang tersedia untuk API Key ini
+  try {
+    const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${process.env.GEMINI_API_KEY}`;
+    const listRes = await fetch(listUrl, { signal: AbortSignal.timeout(5000) });
+    const listData = await listRes.json();
+    
+    if (!listRes.ok) {
+      report.step2_list_models = {
+        success: false,
+        http_status: listRes.status,
+        error: listData.error?.message || 'Gagal ambil daftar model'
+      };
+      report.status = '❌ GAGAL: API Key tidak valid';
+      report.solusi = 'API Key mungkin salah copy atau sudah expired. Buat key baru di https://aistudio.google.com/app/apikey';
+      return res.json(report);
+    }
+
+    // Filter hanya model yang mendukung generateContent
+    const availableModels = (listData.models || [])
+      .filter(m => m.supportedGenerationMethods?.includes('generateContent'))
+      .map(m => m.name.replace('models/', ''));
+
+    report.step2_list_models = {
+      success: true,
+      total_models: listData.models?.length || 0,
+      models_with_generateContent: availableModels
+    };
+
+  } catch (err) {
+    report.step2_list_models = {
+      success: false,
+      error: err.message
+    };
+    report.status = '❌ GAGAL: Tidak bisa hubungi Google API';
+    report.solusi = 'Kemungkinan diblokir network atau timeout. Cek log Vercel.';
+    return res.json(report);
+  }
+
+  // 3. Tes generateContent dengan model ringan (text-only)
+  const testModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'];
+  report.step3_text_generation = {};
+
+  for (const model of testModels) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`;
+      const start = Date.now();
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: 'Balas dengan "OK" saja' }] }]
+        }),
+        signal: AbortSignal.timeout(8000)
+      });
+      const latency = Date.now() - start;
+      
+      if (response.ok) {
+        const data = await response.json();
+        report.step3_text_generation[model] = {
+          success: true,
+          latency_ms: latency,
+          response: data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '(kosong)'
+        };
+      } else {
+        const errData = await response.json();
+        report.step3_text_generation[model] = {
+          success: false,
+          http_status: response.status,
+          error: errData.error?.message?.substring(0, 150) || 'Unknown error'
+        };
+      }
+    } catch (err) {
+      report.step3_text_generation[model] = {
+        success: false,
+        error: err.message
+      };
+    }
+  }
+
+  // 4. Kesimpulan
+  const anyTextSuccess = Object.values(report.step3_text_generation).some(r => r.success);
+  if (anyTextSuccess) {
+    report.status = '✅ Gemini Terhubung! Masalah sebelumnya mungkin sementara (model sibuk).';
+    report.solusi = 'Coba upload gambar lagi. Kalau masih gagal, berarti masalah di Vision (bukan text).';
+  } else {
+    report.status = '❌ GAGAL: Tidak ada model yang merespons';
+    report.solusi = 'Cek "error" di step3 untuk detail. Kemungkinan: API Key salah, kuota habis, atau semua model deprecated untuk akun Anda.';
+  }
+
+  res.json(report);
+});
+
 app.listen(PORT, () => {
   console.log(`\n✅ Bot S.A.R.I.N.G. berjalan di http://localhost:${PORT}\n`);
 });
