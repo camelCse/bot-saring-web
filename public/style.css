@@ -113,9 +113,8 @@ header { padding: 16px; background: linear-gradient(135deg, #4c5fd5, #5a3d8a); c
 /* GAMBAR KUIS DENGAN BATASAN TINGGI AGAR RAPI */
 #kuis-gambar { 
   width: 100%; 
-  max-height: 300px; 
-  object-fit: cover; 
-  object-position: center top;
+  max-height: 400px; 
+  object-fit: contain; 
   border-radius: 8px; 
   margin: 16px 0; 
   display: block; 
