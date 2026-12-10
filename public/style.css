@@ -4,17 +4,19 @@
 :root {
   --font-heading: 'Baloo 2', 'Segoe UI', sans-serif;
   --font-body: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
-  --color-primary: #4c5fd5;
+  --color-primary: #1F7A54; 
+  --color-primary-hover: #166044;
   --color-text: #1f2437;
+  --color-bg: #F9F6F0; 
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body { 
   font-family: var(--font-body); 
-  font-size: 18px; /* Ukuran ideal untuk lansia */
+  font-size: 18px; 
   line-height: 1.6;
-  background: #f0f4f8; 
+  background: var(--color-bg); 
   color: var(--color-text); 
   -webkit-font-smoothing: antialiased;
 }
@@ -41,7 +43,7 @@ h1, h2, h3, h4, .logo-text h1, .btn-primary, .btn-kuis, .btn-send, .tab, .skor-a
 /* =========================================
    HEADER
    ========================================= */
-header { padding: 24px 16px; background: linear-gradient(135deg, #4c5fd5, #5a3d8a); color: white; }
+header { padding: 24px 16px; background: linear-gradient(135deg, #1F7A54, #166044); color: white; }
 .header-inner { display: flex; justify-content: center; align-items: center; max-width: 800px; margin: 0 auto; }
 .logo { display: flex; align-items: center; gap: 16px; }
 .logo-icon { width: 50px; height: 50px; flex-shrink: 0; object-fit: contain; }
@@ -51,14 +53,14 @@ header { padding: 24px 16px; background: linear-gradient(135deg, #4c5fd5, #5a3d8
 /* =========================================
    TABS
    ========================================= */
-.tabs { display: flex; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 10; }
+.tabs { display: flex; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 10; }
 .tab { flex: 1; padding: 16px 8px; border: none; background: none; cursor: pointer; font-size: 1rem; color: #555; border-bottom: 3px solid transparent; white-space: nowrap; transition: 0.2s; }
-.tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); background: #f8f9ff; }
+.tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); background: #F4F9F6; }
 
 /* =========================================
    HERO COMPACT
    ========================================= */
-.hero-compact { max-width: 800px; margin: 16px auto 0; padding: 14px 16px; background: #e0e7ff; border-radius: 8px; text-align: center; color: #3730a3; font-size: 1rem; }
+.hero-compact { max-width: 800px; margin: 16px auto 0; padding: 14px 16px; background: #E6F4EA; border-radius: 8px; text-align: center; color: #1E4634; font-size: 1rem; }
 
 /* =========================================
    TAB CONTENT & CARDS
@@ -67,33 +69,45 @@ header { padding: 24px 16px; background: linear-gradient(135deg, #4c5fd5, #5a3d8
 .tab-content.active { display: block; animation: fadeIn 0.4s ease-out; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-.card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+.card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border: 1px solid #EAE6DF; }
 .card h2 { font-size: 1.5rem; margin-bottom: 8px; color: var(--color-text); }
 .card > p { color: #555; margin-bottom: 20px; }
 
 /* =========================================
-   FITUR DETEKSI
+   FITUR DETEKSI & HASIL
    ========================================= */
-.upload-area { border: 2px dashed #94a3b8; border-radius: 12px; padding: 40px 20px; text-align: center; cursor: pointer; transition: 0.2s; background: #f8fafc; }
-.upload-area:hover { border-color: var(--color-primary); background: #f0f4f8; }
-.upload-area p { color: #475569; font-weight: 600; font-size: 1.1rem; }
+.upload-area { border: 2px dashed #A7C4B5; border-radius: 12px; padding: 40px 20px; text-align: center; cursor: pointer; transition: 0.2s; background: #FAFCFB; }
+.upload-area:hover { border-color: var(--color-primary); background: #F4F9F6; }
+.upload-area p { color: #475569; font-weight: 700; font-size: 1.1rem; }
+
 .btn-primary { 
   display: block; width: 100%; padding: 14px; 
   background: var(--color-primary); color: white; border: none; border-radius: 14px; 
   font-size: 1.15rem; cursor: pointer; margin-top: 16px; transition: 0.2s; 
-  min-height: 52px; /* Ukuran sentuh nyaman */
-  box-shadow: 0 4px 6px rgba(76, 95, 213, 0.2);
+  min-height: 52px; box-shadow: 0 4px 6px rgba(31, 122, 84, 0.2);
 }
-.btn-primary:hover:not(:disabled) { background: #3b4cb8; transform: translateY(-2px); }
+.btn-primary:hover:not(:disabled) { background: var(--color-primary-hover); transform: translateY(-2px); }
 .btn-primary:disabled { background: #cbd5e0; color: #94a3b8; cursor: not-allowed; box-shadow: none; }
-.btn-secondary { display: block; width: 100%; padding: 14px; background: white; color: var(--color-primary); border: 2px solid var(--color-primary); border-radius: 14px; font-size: 1.1rem; font-family: var(--font-heading); font-weight: 600; cursor: pointer; transition: 0.2s; min-height: 52px; }
 
-.hasil { margin-top: 24px; padding: 20px; background: #f8f9ff; border-radius: 12px; border: 1px solid #e2e8f0; }
+.btn-secondary { display: block; width: 100%; padding: 14px; background: white; color: var(--color-primary); border: 2px solid var(--color-primary); border-radius: 14px; font-size: 1.1rem; font-family: var(--font-heading); font-weight: 600; cursor: pointer; transition: 0.2s; min-height: 52px; }
+.btn-secondary:hover { background: #F4F9F6; }
+
+.hasil { margin-top: 24px; padding: 20px; background: #FAFCFB; border-radius: 12px; border: 1px solid #E2E8F0; }
 .skor-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .skor-label { font-weight: 700; font-size: 1.1rem; color: var(--color-text); }
-.skor-angka { font-size: 2rem; color: #e53e3e; }
-.progress-bar { height: 14px; background: #e2e8f0; border-radius: 7px; overflow: hidden; }
-.progress-fill { height: 100%; background: linear-gradient(90deg, #48bb78, #ecc94b, #f56565); transition: width 0.6s ease; }
+
+/* Perbaikan Skor & Bar */
+.skor-angka { font-size: 1.2rem; font-weight: 700; padding: 6px 14px; border-radius: 20px; display: inline-block; }
+.status-aman { background: #C6F6D5; color: #22543D; }
+.status-waspada { background: #FEFCBF; color: #744210; }
+.status-bahaya { background: #FED7D7; color: #742A2A; }
+
+.progress-bar { height: 14px; background: #e2e8f0; border-radius: 7px; overflow: hidden; margin-top: 8px; }
+.progress-fill { height: 100%; transition: width 0.6s ease; }
+.progress-fill.aman { background: #48bb78; }    /* Hijau */
+.progress-fill.waspada { background: #ecc94b; } /* Kuning */
+.progress-fill.bahaya { background: #f56565; }  /* Merah */
+
 .penjelasan { margin-top: 16px; font-size: 1.05rem; line-height: 1.65; color: var(--color-text); }
 .metode { margin-top: 12px; font-size: 0.85rem; color: #666; font-style: italic; }
 
@@ -112,45 +126,44 @@ header { padding: 24px 16px; background: linear-gradient(135deg, #4c5fd5, #5a3d8
 /* =========================================
    FITUR CHAT
    ========================================= */
-.chat-container { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); display: flex; flex-direction: column; height: 75vh; }
+.chat-container { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.04); display: flex; flex-direction: column; height: 75vh; border: 1px solid #EAE6DF; }
 .chat-header { background: var(--color-primary); color: white; padding: 16px 20px; display: flex; justify-content: space-between; font-family: var(--font-heading); font-size: 1.1rem; }
 .chat-header .status { font-family: var(--font-body); font-size: 0.85rem; color: #bbf7d0; font-weight:bold; }
-.chat-messages { flex: 1; overflow-y: auto; padding: 20px; background: #e5ddd5; }
-.message { max-width: 85%; padding: 14px 18px; border-radius: 12px; margin-bottom: 14px; font-size: 1.05rem; line-height: 1.5; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.chat-messages { flex: 1; overflow-y: auto; padding: 20px; background: #E8EFEA; }
+.message { max-width: 85%; padding: 14px 18px; border-radius: 12px; margin-bottom: 14px; font-size: 1.05rem; line-height: 1.5; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
 .message.bot { background: white; border-top-left-radius: 2px; color: var(--color-text); }
-.message.user { background: #dcf8c6; margin-left: auto; border-top-right-radius: 2px; color: var(--color-text); }
+.message.user { background: #D1FAE5; margin-left: auto; border-top-right-radius: 2px; color: var(--color-text); }
 
-.quick-replies { display: flex; gap: 8px; padding: 10px 12px; overflow-x: auto; background: #f8fafc; border-top: 1px solid #e2e8f0; }
-.quick-btn { padding: 10px 16px; background: white; border: 1px solid #cbd5e0; border-radius: 20px; font-size: 0.95rem; cursor: pointer; white-space: nowrap; color: var(--color-primary); font-family: var(--font-body); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: 0.2s;}
-.quick-btn:hover { background: #e0e7ff; border-color: var(--color-primary); }
+.quick-replies { display: flex; gap: 8px; padding: 10px 12px; overflow-x: auto; background: #F9F6F0; border-top: 1px solid #EAE6DF; }
+.quick-btn { padding: 10px 16px; background: white; border: 1px solid #CBD5E0; border-radius: 20px; font-size: 0.95rem; cursor: pointer; white-space: nowrap; color: var(--color-primary); font-family: var(--font-body); font-weight: 700; transition: 0.2s;}
+.quick-btn:hover { background: #E6F4EA; border-color: var(--color-primary); }
 
 .chat-input-area { display: flex; padding: 12px; background: white; gap: 8px; align-items: center; }
-#chat-input { flex: 1; min-width: 0; padding: 14px 18px; border: 1px solid #cbd5e0; border-radius: 24px; font-size: 1rem; font-family: var(--font-body); outline: none; transition: 0.2s; }
+#chat-input { flex: 1; min-width: 0; padding: 14px 18px; border: 1px solid #CBD5E0; border-radius: 24px; font-size: 1rem; font-family: var(--font-body); outline: none; transition: 0.2s; }
 #chat-input:focus { border-color: var(--color-primary); }
 .btn-send { flex-shrink: 0; padding: 14px 18px; background: var(--color-primary); color: white; border: none; border-radius: 24px; cursor: pointer; font-size: 1rem; transition: 0.2s; min-width: 85px; min-height: 48px; }
-.btn-send:hover { background: #3b4cb8; transform: translateY(-2px); }
+.btn-send:hover { background: var(--color-primary-hover); transform: translateY(-2px); }
 
-/* =========================================
+/* ==========================================
    FITUR KUIS
-   ========================================= */
-.kuis-header { display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 2px solid #e2e8f0; font-family: var(--font-heading); font-size: 1.15rem; margin-bottom: 16px; color:var(--color-text); }
-#kuis-gambar { width: 100%; height: auto; max-height: 400px; object-fit: contain; border-radius: 8px; margin: 16px 0; display: block; background-color: #f8fafc; }
+   ========================================== */
+.kuis-header { display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 2px solid #EAE6DF; font-family: var(--font-heading); font-size: 1.15rem; margin-bottom: 16px; color:var(--color-text); }
+#kuis-gambar { width: 100%; height: auto; max-height: 400px; object-fit: contain; border-radius: 8px; margin: 16px 0; display: block; background-color: #F9F6F0; }
 .kuis-buttons { display: flex; gap: 20px !important; margin: 24px 0 !important; }
-.btn-kuis { flex: 1; padding: 20px 16px !important; font-size: 1.2rem; border: 2px solid #e2e8f0; background: white; border-radius: 12px; cursor: pointer; transition: 0.2s; color: var(--color-text); min-height: 60px; }
-.btn-kuis[data-answer="asli"]:hover { border-color: #48bb78; background: #f0fff4; transform: translateY(-2px); }
-.btn-kuis[data-answer="ai"]:hover { border-color: #f56565; background: #fff5f5; transform: translateY(-2px); }
+.btn-kuis { flex: 1; padding: 20px 16px !important; font-size: 1.2rem; border: 2px solid #EAE6DF; background: white; border-radius: 12px; cursor: pointer; transition: 0.2s; min-height: 60px; }
+.btn-kuis:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
 .feedback { padding: 16px; border-radius: 12px; margin-top: 16px; font-size: 1.05rem; line-height: 1.6; color:var(--color-text); }
-.feedback.benar { background: #c6f6d5; border: 1px solid #9ae6b4; }
-.feedback.salah { background: #fed7d7; border: 1px solid #feb2b2; }
+.feedback.benar { background: #C6F6D5; border: 1px solid #9AE6B4; }
+.feedback.salah { background: #FED7D7; border: 1px solid #FEB2B2; }
 
 #kuis-finish { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; text-align: center; }
 #finish-badge { font-size: 1.6rem; line-height: 1.4; margin-bottom: 12px; color: var(--color-text); }
 #finish-skor { font-family: var(--font-body); font-size: 1.3rem; color: var(--color-primary); font-weight: bold; margin-bottom: 24px; }
 
-/* =========================================
+/* ==========================================
    FOOTER
-   ========================================= */
-footer { text-align: center; padding: 32px 16px; margin-top: 40px; color: #555; font-size: 0.9rem; line-height: 1.6; background: white; border-top: 1px solid #e2e8f0; }
+   ========================================== */
+footer { text-align: center; padding: 32px 16px; margin-top: 40px; color: #555; font-size: 0.9rem; line-height: 1.6; background: white; border-top: 1px solid #EAE6DF; }
 footer strong { color: var(--color-primary); font-family: var(--font-heading); }
 .footer-sub { color: #666; margin-top: 6px; }
-.footer-copy { color: #666; margin-top: 12px; }
+.footer-copy { color: #666; }

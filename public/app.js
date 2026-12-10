@@ -63,7 +63,7 @@ btnDetect.addEventListener('click', async () => {
   skeletonDiv.style.display = 'block';
   hasilDiv.style.display = 'none';
 
-  // Jeda sebentar agar animasi skeleton terlihat
+  // Jeda animasi skeleton
   await new Promise(r => setTimeout(r, 800));
 
   const formData = new FormData();
@@ -77,25 +77,32 @@ btnDetect.addEventListener('click', async () => {
     skeletonDiv.style.display = 'none';
     hasilDiv.style.display = 'block';
     
-    // LOGIKA TAMPILAN HASIL (Label Teks + Persentase Angka)
+    // LOGIKA TAMPILAN HASIL (Label, Warna, dan Bar yang Jelas)
     const skorLabel = document.getElementById('skor-label-teks');
     const skorAngka = document.getElementById('skor-angka');
     const penjelasanTeks = document.getElementById('penjelasan');
+    const progressFill = document.getElementById('progress-fill');
 
     penjelasanTeks.textContent = data.penjelasan;
+    
+    // Bar selalu menunjukkan ANGKA AI (0% - 100%)
+    progressFill.style.width = data.persen_ai + '%';
 
     if (data.persen_ai > 65) {
       skorLabel.textContent = "Hati-hati!";
       skorAngka.className = 'skor-angka status-bahaya';
-      skorAngka.textContent = `Kemungkinan AI (${data.persen_ai}%)`;
+      skorAngka.textContent = `AI: ${data.persen_ai}%`;
+      progressFill.className = 'progress-fill bahaya';
     } else if (data.persen_ai > 40) {
       skorLabel.textContent = "Perlu Dicek";
       skorAngka.className = 'skor-angka status-waspada';
-      skorAngka.textContent = `Meragukan (${data.persen_ai}%)`;
+      skorAngka.textContent = `AI: ${data.persen_ai}%`;
+      progressFill.className = 'progress-fill waspada';
     } else {
       skorLabel.textContent = "Aman";
       skorAngka.className = 'skor-angka status-aman';
-      skorAngka.textContent = `Kemungkinan Asli (${data.persen_ai}%)`;
+      skorAngka.textContent = `AI: ${data.persen_ai}%`;
+      progressFill.className = 'progress-fill aman';
     }
 
     document.getElementById('metode').textContent = 'Dianalisis oleh: ' + (data.metode || 'Sistem AI');
@@ -133,7 +140,6 @@ async function sendChat() {
   chatInput.value = '';
   addMessage(text, 'user');
   
-  // Tampilkan Skeleton Chat
   const loadingDiv = document.createElement('div');
   loadingDiv.className = 'message bot';
   loadingDiv.innerHTML = '<div class="skeleton-box sk-chat-bubble"></div>';
@@ -185,7 +191,7 @@ const QUIZ_DATA = [
 ];
 
 let kuisState = { questions: [], current: 0, correct: 0, finished: false };
-let isAnswering = false; // Kunci ganda untuk mencegah spam klik
+let isAnswering = false; 
 
 const btnStartKuis = document.getElementById('btn-start-kuis');
 const kuisStartArea = document.getElementById('kuis-start-area');
@@ -243,7 +249,7 @@ function renderQuestion() {
 }
 
 function jawabKuis(jawabanUser) {
-  if (isAnswering || kuisState.finished) return; // Tolak klik jika sedang diproses
+  if (isAnswering || kuisState.finished) return; 
   isAnswering = true;
   lockButtons();
 
@@ -260,7 +266,6 @@ function jawabKuis(jawabanUser) {
   
   setTimeout(() => {
     if (kuisState.current >= kuisState.questions.length) {
-      // KUIS SELESAI
       kuisState.finished = true;
       kuisArea.style.display = 'none';
       kuisFinish.style.display = 'flex'; 
@@ -274,12 +279,11 @@ function jawabKuis(jawabanUser) {
       document.getElementById('finish-badge').textContent = `${badgeEmoji} ${badgeNama}`;
       document.getElementById('finish-skor').textContent = `Skor: ${kuisState.correct}/${kuisState.questions.length} (${persen}%)`;
     } else {
-      // LANJUT SOAL BERIKUTNYA
       renderQuestion();
       unlockButtons();
     }
     isAnswering = false; 
-  }, 1500); // Jeda 1.5 detik
+  }, 1500); 
 }
 
 btnStartKuis.addEventListener('click', () => {
