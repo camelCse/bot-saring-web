@@ -77,27 +77,25 @@ btnDetect.addEventListener('click', async () => {
     skeletonDiv.style.display = 'none';
     hasilDiv.style.display = 'block';
     
-    // LOGIKA TAMPILAN HASIL BARU (Label Teks)
+    // LOGIKA TAMPILAN HASIL (Label Teks + Persentase Angka)
     const skorLabel = document.getElementById('skor-label-teks');
     const skorAngka = document.getElementById('skor-angka');
     const penjelasanTeks = document.getElementById('penjelasan');
 
-    skorAngka.textContent = data.persen_ai + '%';
     penjelasanTeks.textContent = data.penjelasan;
 
-    // Mengubah warna dan teks berdasarkan skor
     if (data.persen_ai > 65) {
       skorLabel.textContent = "Hati-hati!";
       skorAngka.className = 'skor-angka status-bahaya';
-      skorAngka.textContent = "Kemungkinan AI";
+      skorAngka.textContent = `Kemungkinan AI (${data.persen_ai}%)`;
     } else if (data.persen_ai > 40) {
       skorLabel.textContent = "Perlu Dicek";
       skorAngka.className = 'skor-angka status-waspada';
-      skorAngka.textContent = "Meragukan";
+      skorAngka.textContent = `Meragukan (${data.persen_ai}%)`;
     } else {
       skorLabel.textContent = "Aman";
       skorAngka.className = 'skor-angka status-aman';
-      skorAngka.textContent = "Kemungkinan Asli";
+      skorAngka.textContent = `Kemungkinan Asli (${data.persen_ai}%)`;
     }
 
     document.getElementById('metode').textContent = 'Dianalisis oleh: ' + (data.metode || 'Sistem AI');
@@ -122,7 +120,6 @@ const chatSend = document.getElementById('chat-send');
 function addMessage(text, sender) {
   const div = document.createElement('div');
   div.className = 'message ' + sender;
-  // Mengubah format *tebal* menjadi <b>tebal</b> dan enter menjadi <br>
   div.innerHTML = text.replace(/\n/g, '<br>').replace(/\*(.+?)\*/g, '<b>$1</b>');
   chatMessages.appendChild(div);
   chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -143,7 +140,6 @@ async function sendChat() {
   chatMessages.appendChild(loadingDiv);
   chatMessages.scrollTop = chatMessages.scrollHeight;
 
-  // Jeda agar skeleton terlihat natural
   await new Promise(r => setTimeout(r, 800));
 
   try {
@@ -170,7 +166,6 @@ async function sendChat() {
 chatSend.addEventListener('click', sendChat);
 chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendChat(); });
 
-// Tombol Balasan Cepat (Quick Replies)
 document.querySelectorAll('.quick-btn').forEach(btn => {
   btn.addEventListener('click', () => { 
     chatInput.value = btn.dataset.msg; 
@@ -200,7 +195,6 @@ const kuisFeedback = document.getElementById('kuis-feedback');
 const kuisGambar = document.getElementById('kuis-gambar');
 const btnKuisArray = document.querySelectorAll('.btn-kuis');
 
-// Fallback jika gambar kuis gagal dimuat
 kuisGambar.onerror = function() {
   this.src = 'https://placehold.co/500x400/e2e8f0/475569?text=Gambar+Tidak+Dapat+Dimuat';
 };
