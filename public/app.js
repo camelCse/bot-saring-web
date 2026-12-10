@@ -126,7 +126,7 @@ async function sendChat() {
   chatMessages.appendChild(loadingDiv);
   chatMessages.scrollTop = chatMessages.scrollHeight;
 
-  await new Promise(r => setTimeout(r, 1500));
+  await new Promise(r => setTimeout(r, 500));
 
   try {
     const res = await fetch('/api/chat', {
@@ -138,7 +138,7 @@ async function sendChat() {
     loadingDiv.remove();
     
     if (data.reply === '__START_QUIZ__') {
-      addMessage('Oke Bunda! Buka tab <b>🎮 Kuis</b> untuk mulai main 💐', 'bot');
+      addMessage('Oke Bunda! Buka tab <b>Kuis</b> untuk mulai main 💐', 'bot');
       document.querySelector('[data-tab="kuis"]').click();
     } else {
       addMessage(data.reply, 'bot');
@@ -156,7 +156,7 @@ document.querySelectorAll('.quick-btn').forEach(btn => {
   btn.addEventListener('click', () => { chatInput.value = btn.dataset.msg; sendChat(); });
 });
 
-// === KUIS (DENGAN GAMBAR CADANGAN LOKAL) ===
+// === KUIS (SUPER LOCK) ===
 const QUIZ_DATA = [
   { gambar: '/img/ai1.jpg', pertanyaan: 'Wajah ini asli atau dibuat AI?', jawaban: 'ai', penjelasan: 'Ini dibuat AI. Ciri: detail telinga aneh, rambut tidak natural, atau gigi tidak konsisten.' },
   { gambar: '/img/asli1.jpg', pertanyaan: 'Foto ini asli atau AI?', jawaban: 'asli', penjelasan: 'Foto asli. Detail objek, tekstur, dan pencahayaan sangat natural.' },
@@ -165,15 +165,8 @@ const QUIZ_DATA = [
   { gambar: '/img/ai3.jpg', pertanyaan: 'Wajah ini asli atau AI?', jawaban: 'ai', penjelasan: 'Wajah ini AI. Ciri: anting tidak simetris, atau detail gigi tidak wajar.' }
 ];
 
-// === KUIS ===
-let kuisState = {
-  questions: [],
-  current: 0,
-  correct: 0,
-  finished: false
-};
-
-let isAnswering = false; // <--- VARIABEL PENGUNCI BARU
+let kuisState = { questions: [], current: 0, correct: 0, finished: false };
+let isAnswering = false; // Kunci ganda
 
 const btnStartKuis = document.getElementById('btn-start-kuis');
 const kuisStartArea = document.getElementById('kuis-start-area');
@@ -181,23 +174,41 @@ const kuisArea = document.getElementById('kuis-area');
 const kuisFinish = document.getElementById('kuis-finish');
 const kuisFeedback = document.getElementById('kuis-feedback');
 const kuisGambar = document.getElementById('kuis-gambar');
+const btnKuisArray = document.querySelectorAll('.btn-kuis');
 
 kuisGambar.onerror = function() {
   this.src = 'https://placehold.co/500x400/e2e8f0/475569?text=Gambar+Tidak+Dapat+Dimuat';
 };
+
+function lockButtons() {
+  btnKuisArray.forEach(btn => {
+    btn.disabled = true;
+    btn.style.pointerEvents = 'none'; // Anti spam klik
+    btn.style.opacity = '0.5';
+  });
+}
+
+function unlockButtons() {
+  btnKuisArray.forEach(btn => {
+    btn.disabled = false;
+    btn.style.pointerEvents = 'auto';
+    btn.style.opacity = '1';
+  });
+}
 
 function mulaiKuis() {
   kuisState.questions = [...QUIZ_DATA].sort(() => Math.random() - 0.5);
   kuisState.current = 0;
   kuisState.correct = 0;
   kuisState.finished = false;
-  isAnswering = false; // Reset pengunci saat mulai baru
+  isAnswering = false;
   
   kuisStartArea.style.display = 'none';
   kuisFinish.style.display = 'none';
   kuisArea.style.display = 'block';
   
   renderQuestion();
+  unlockButtons();
 }
 
 function renderQuestion() {
@@ -210,18 +221,12 @@ function renderQuestion() {
   
   kuisGambar.src = q.gambar;
   document.getElementById('kuis-pertanyaan').textContent = q.pertanyaan;
-
-  // Buka kunci tombol saat soal baru muncul
-  document.querySelectorAll('.btn-kuis').forEach(btn => btn.disabled = false);
 }
 
 function jawabKuis(jawabanUser) {
-  // JIKA SEDANG MEMPROSES JAWABAN, ABAIKAN KLIK BERIKUTNYA
-  if (isAnswering) return; 
-  isAnswering = true; // Kunci tombol
-
-  // Matikan tombol secara visual agar tidak bisa diklik
-  document.querySelectorAll('.btn-kuis').forEach(btn => btn.disabled = true);
+  if (isAnswering || kuisState.finished) return; // Kunci mati-matian
+  isAnswering = true;
+  lockButtons();
 
   const q = kuisState.questions[kuisState.current];
   const benar = jawabanUser === q.jawaban;
@@ -236,7 +241,6 @@ function jawabKuis(jawabanUser) {
   
   setTimeout(() => {
     if (kuisState.current >= kuisState.questions.length) {
-      // KUIS SELESAI
       kuisState.finished = true;
       kuisArea.style.display = 'none';
       kuisFinish.style.display = 'flex'; 
@@ -250,11 +254,11 @@ function jawabKuis(jawabanUser) {
       document.getElementById('finish-badge').textContent = `${badgeEmoji} ${badgeNama}`;
       document.getElementById('finish-skor').textContent = `Skor: ${kuisState.correct}/${kuisState.questions.length} (${persen}%)`;
     } else {
-      // LANJUT SOAL BERIKUTNYA
       renderQuestion();
+      unlockButtons();
     }
-    isAnswering = false; // Buka kunci setelah soal baru siap
-  }, 2000);
+    isAnswering = false; 
+  }, 1500); // Waktu dipersingkat jadi 1.5 detik
 }
 
 btnStartKuis.addEventListener('click', () => {
@@ -264,106 +268,19 @@ btnStartKuis.addEventListener('click', () => {
     btnStartKuis.disabled = false;
     btnStartKuis.textContent = '🎮 Mulai Kuis';
     mulaiKuis();
-  }, 500);
+  }, 300);
 });
 
-document.querySelectorAll('.btn-kuis').forEach(btn => {
+btnKuisArray.forEach(btn => {
   btn.addEventListener('click', () => {
     jawabKuis(btn.dataset.answer);
   });
 });
 
 document.getElementById('btn-ulang-kuis').addEventListener('click', () => {
-  kuisFinish.style.display = 'none';
   document.getElementById('btn-ulang-kuis').disabled = true;
   setTimeout(() => {
     document.getElementById('btn-ulang-kuis').disabled = false;
     mulaiKuis();
-  }, 500);
+  }, 300);
 });
-
-const btnStartKuis = document.getElementById('btn-start-kuis');
-const kuisStartArea = document.getElementById('kuis-start-area');
-const kuisArea = document.getElementById('kuis-area');
-const kuisFinish = document.getElementById('kuis-finish');
-const kuisFeedback = document.getElementById('kuis-feedback');
-const kuisGambar = document.getElementById('kuis-gambar');
-
-// JIKA GAMBAR GAGAL DIMUAT, TAMPILKAN KOTAK ABU-ABU BERTULISAN
-kuisGambar.onerror = function() {
-  console.warn("Gambar lokal gagal dimuat.");
-  // Gunakan SVG Data URI agar tidak pernah gagal dimuat
-  this.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="500" height="400"><rect width="500" height="400" fill="%23f8fafc"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="16" fill="%23666">Gambar Tidak Ditemukan</text></svg>';
-};
-
-function mulaiKuis() {
-  kuisState.questions = [...QUIZ_DATA].sort(() => Math.random() - 0.5);
-  kuisState.current = 0;
-  kuisState.correct = 0;
-  kuisState.finished = false;
-  
-  kuisStartArea.style.display = 'none';
-  kuisFinish.style.display = 'none';
-  kuisArea.style.display = 'block';
-  
-  renderQuestion();
-}
-
-function renderQuestion() {
-  kuisFeedback.style.display = 'none';
-  const q = kuisState.questions[kuisState.current];
-  
-  document.getElementById('kuis-nomor').textContent = kuisState.current + 1;
-  document.getElementById('kuis-total').textContent = kuisState.questions.length;
-  document.getElementById('kuis-skor').textContent = kuisState.correct;
-  
-  kuisGambar.src = q.gambar;
-  document.getElementById('kuis-pertanyaan').textContent = q.pertanyaan;
-}
-
-function jawabKuis(jawabanUser) {
-  const q = kuisState.questions[kuisState.current];
-  const benar = jawabanUser === q.jawaban;
-  if (benar) kuisState.correct++;
-  
-  kuisFeedback.style.display = 'block';
-  kuisFeedback.className = 'feedback ' + (benar ? 'benar' : 'salah');
-  kuisFeedback.innerHTML = (benar ? '✅ Benar!<br>' : `❌ Salah. Jawaban: <b>${q.jawaban}</b><br>`) + q.penjelasan;
-  
-  kuisState.current++;
-  
-  setTimeout(() => {
-    if (kuisState.current >= kuisState.questions.length) {
-      kuisState.finished = true;
-      kuisArea.style.display = 'none';
-      kuisFinish.style.display = 'flex'; 
-      
-      const persen = Math.round((kuisState.correct / kuisState.questions.length) * 100);
-      let badgeEmoji = '💪', badgeNama = 'Calon Detektif';
-      if (persen >= 90) { badgeEmoji = '🏆'; badgeNama = 'Detektif Level 3'; }
-      else if (persen >= 60) { badgeEmoji = '🥈'; badgeNama = 'Detektif Level 2'; }
-      else if (persen >= 40) { badgeEmoji = '🥉'; badgeNama = 'Detektif Level 1'; }
-      
-      document.getElementById('finish-badge').textContent = `${badgeEmoji} ${badgeNama}`;
-      document.getElementById('finish-skor').textContent = `Skor: ${kuisState.correct}/${kuisState.questions.length} (${persen}%)`;
-    } else {
-      renderQuestion();
-    }
-  }, 2000);
-}
-
-btnStartKuis.addEventListener('click', () => {
-  btnStartKuis.disabled = true;
-  btnStartKuis.textContent = 'Memuat Soal...';
-  setTimeout(() => {
-    btnStartKuis.disabled = false;
-    btnStartKuis.textContent = '🎮 Mulai Kuis';
-    mulaiKuis();
-  }, 500);
-});
-
-document.querySelectorAll('.btn-kuis').forEach(btn => {
-  btn.addEventListener('click', () => { jawabKuis(btn.dataset.answer); });
-});
-
-document.getElementById('btn-ulang-kuis').addEventListener('click', () => { mulaiKuis(); });
