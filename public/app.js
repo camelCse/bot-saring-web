@@ -165,7 +165,122 @@ const QUIZ_DATA = [
   { gambar: '/img/ai3.jpg', pertanyaan: 'Wajah ini asli atau AI?', jawaban: 'ai', penjelasan: 'Wajah ini AI. Ciri: anting tidak simetris, atau detail gigi tidak wajar.' }
 ];
 
-let kuisState = { questions: [], current: 0, correct: 0, finished: false };
+// === KUIS ===
+let kuisState = {
+  questions: [],
+  current: 0,
+  correct: 0,
+  finished: false
+};
+
+let isAnswering = false; // <--- VARIABEL PENGUNCI BARU
+
+const btnStartKuis = document.getElementById('btn-start-kuis');
+const kuisStartArea = document.getElementById('kuis-start-area');
+const kuisArea = document.getElementById('kuis-area');
+const kuisFinish = document.getElementById('kuis-finish');
+const kuisFeedback = document.getElementById('kuis-feedback');
+const kuisGambar = document.getElementById('kuis-gambar');
+
+kuisGambar.onerror = function() {
+  this.src = 'https://placehold.co/500x400/e2e8f0/475569?text=Gambar+Tidak+Dapat+Dimuat';
+};
+
+function mulaiKuis() {
+  kuisState.questions = [...QUIZ_DATA].sort(() => Math.random() - 0.5);
+  kuisState.current = 0;
+  kuisState.correct = 0;
+  kuisState.finished = false;
+  isAnswering = false; // Reset pengunci saat mulai baru
+  
+  kuisStartArea.style.display = 'none';
+  kuisFinish.style.display = 'none';
+  kuisArea.style.display = 'block';
+  
+  renderQuestion();
+}
+
+function renderQuestion() {
+  kuisFeedback.style.display = 'none';
+  const q = kuisState.questions[kuisState.current];
+  
+  document.getElementById('kuis-nomor').textContent = kuisState.current + 1;
+  document.getElementById('kuis-total').textContent = kuisState.questions.length;
+  document.getElementById('kuis-skor').textContent = kuisState.correct;
+  
+  kuisGambar.src = q.gambar;
+  document.getElementById('kuis-pertanyaan').textContent = q.pertanyaan;
+
+  // Buka kunci tombol saat soal baru muncul
+  document.querySelectorAll('.btn-kuis').forEach(btn => btn.disabled = false);
+}
+
+function jawabKuis(jawabanUser) {
+  // JIKA SEDANG MEMPROSES JAWABAN, ABAIKAN KLIK BERIKUTNYA
+  if (isAnswering) return; 
+  isAnswering = true; // Kunci tombol
+
+  // Matikan tombol secara visual agar tidak bisa diklik
+  document.querySelectorAll('.btn-kuis').forEach(btn => btn.disabled = true);
+
+  const q = kuisState.questions[kuisState.current];
+  const benar = jawabanUser === q.jawaban;
+  
+  if (benar) kuisState.correct++;
+  
+  kuisFeedback.style.display = 'block';
+  kuisFeedback.className = 'feedback ' + (benar ? 'benar' : 'salah');
+  kuisFeedback.innerHTML = (benar ? '✅ Benar!<br>' : `❌ Salah. Jawaban: <b>${q.jawaban}</b><br>`) + q.penjelasan;
+  
+  kuisState.current++;
+  
+  setTimeout(() => {
+    if (kuisState.current >= kuisState.questions.length) {
+      // KUIS SELESAI
+      kuisState.finished = true;
+      kuisArea.style.display = 'none';
+      kuisFinish.style.display = 'flex'; 
+      
+      const persen = Math.round((kuisState.correct / kuisState.questions.length) * 100);
+      let badgeEmoji = '💪', badgeNama = 'Calon Detektif';
+      if (persen >= 90) { badgeEmoji = '🏆'; badgeNama = 'Detektif Level 3'; }
+      else if (persen >= 60) { badgeEmoji = '🥈'; badgeNama = 'Detektif Level 2'; }
+      else if (persen >= 40) { badgeEmoji = '🥉'; badgeNama = 'Detektif Level 1'; }
+      
+      document.getElementById('finish-badge').textContent = `${badgeEmoji} ${badgeNama}`;
+      document.getElementById('finish-skor').textContent = `Skor: ${kuisState.correct}/${kuisState.questions.length} (${persen}%)`;
+    } else {
+      // LANJUT SOAL BERIKUTNYA
+      renderQuestion();
+    }
+    isAnswering = false; // Buka kunci setelah soal baru siap
+  }, 2000);
+}
+
+btnStartKuis.addEventListener('click', () => {
+  btnStartKuis.disabled = true;
+  btnStartKuis.textContent = 'Memuat Soal...';
+  setTimeout(() => {
+    btnStartKuis.disabled = false;
+    btnStartKuis.textContent = '🎮 Mulai Kuis';
+    mulaiKuis();
+  }, 500);
+});
+
+document.querySelectorAll('.btn-kuis').forEach(btn => {
+  btn.addEventListener('click', () => {
+    jawabKuis(btn.dataset.answer);
+  });
+});
+
+document.getElementById('btn-ulang-kuis').addEventListener('click', () => {
+  kuisFinish.style.display = 'none';
+  document.getElementById('btn-ulang-kuis').disabled = true;
+  setTimeout(() => {
+    document.getElementById('btn-ulang-kuis').disabled = false;
+    mulaiKuis();
+  }, 500);
+});
 
 const btnStartKuis = document.getElementById('btn-start-kuis');
 const kuisStartArea = document.getElementById('kuis-start-area');
